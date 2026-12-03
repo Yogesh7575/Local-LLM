@@ -1,0 +1,30 @@
+#Environment variables
+.env
+
+
+#python virtual environment
+venv/
+.venv/
+
+
+#python cache
+__pycache__/
+*.py[cod]
+
+
+#Django databse
+db.sqlite3
+
+#static files
+staticfiles/
+media/
+
+
+#Ide files
+.vscode/
+.idea/
+
+
+#Test files
+*.log
+.pytest_cache/
