@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 from rest_framework.settings import api_settings
 import environ
+from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 env = environ.Env(
@@ -46,10 +47,16 @@ INSTALLED_APPS = [
     
     #third party apps
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+
+    # CORS middleware must come before CommonMiddleware
+    'corsheaders.middleware.CorsMiddleware',
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -74,6 +81,21 @@ TEMPLATES = [
         },
     },
 ]
+
+FRONTEND_ADDRESS = env(
+    "FRONTEND_ADDRESS",
+    default="http://localhost:5173"
+)
+
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=[FRONTEND_ADDRESS, "http://127.0.0.1:5173"],
+)
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=CORS_ALLOWED_ORIGINS,
+)
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -133,11 +155,13 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# MAILERS = {
+#     'default': {
+#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+#     },
+# }
+#custom user authentication model
+AUTH_USER_MODEL = "module.User"
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
@@ -145,5 +169,34 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PARSER_CLASSES': [
         'rest_framework.parsers.JSONParser',
-    ]
+    ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
 }
+
+SIMPLE_JWT={
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+# #email backend system......
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = "noreply@mas.local"
+EMAIL_OTP_EXPIRY_SECONDS = 60
+EMAIL_OTP_MAX_ATTEMPTS = 5
+EMAIL_OTP_RESEND_COOLDOWN_SECONDS = 60
+
+SITE_BASE_URL = "http://127.0.0.1:8000"
+PASSWORD_RESET_TIMEOUT = 15
+PASSWORD_RESET_OTP_EXPIRY_SECONDS = 300
+PASSWORD_RESET_OTP_MAX_ATTEMPTS = 5
+PASSWORD_RESET_OTP_RESEND_COOLDOWN_SECONDS = 60
