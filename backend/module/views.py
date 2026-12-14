@@ -15,6 +15,7 @@ from rest_framework.permissions import AllowAny,IsAuthenticated
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 
 class UserSignUp(APIView):
@@ -70,6 +71,12 @@ class verify_email(APIView):
             return Response({
                 "message":"OPT expired. please request a new OTP"
             },status=status.HTTP_400_BAD_REQUEST)
+        max_attempts = settings.EMAIL_OTP_MAX_ATTEMPTS
+        if verification.attempts >= max_attempts:
+            return Response(
+                {"message": "Maximum OTP attempts exceeded"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         verification.attempts +=1
         verification.save(update_fields=["attempts"])
         if not verify_otp(otp,verification.otp_hash):
@@ -78,9 +85,15 @@ class verify_email(APIView):
         user.is_active = True
         user.save(update_fields=["email_verified", "is_active"])
         verification.delete()
-        return Response({
-            "message":"Email verified successfully. Account activated."
-        }, status=status.HTTP_200_OK)
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "message": "Email verified successfully",
+                "access": str(refresh.access_token),
+                "refresh": str(refresh)
+            },
+            status=status.HTTP_200_OK
+        )
         
         
 class ResendOTP(APIView):

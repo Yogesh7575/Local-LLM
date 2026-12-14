@@ -53,12 +53,12 @@ export default function Signup() {
         try {
             setLoading(true);
 
-            // Call signup API only once
+            // 1. Call signup API
             const response = await signupUser(userData);
 
             console.log("Signup successful:", response);
 
-            // Navigate only after successful signup
+            // 2. Navigate to OTP verification
             navigate("/verify-email", {
                 state: {
                     email: userData.email,
@@ -67,10 +67,7 @@ export default function Signup() {
 
         } catch (err) {
             console.error("Signup error:", err);
-
-            setError(
-                err.message || "Signup failed. Please try again."
-            );
+            setError(err.message || "Signup failed. Please try again.");
 
         } finally {
             setLoading(false);
@@ -98,18 +95,14 @@ export default function Signup() {
                             <InputText
                                 id="firstName"
                                 value={firstName}
-                                onChange={(e) =>
-                                    setFirstName(e.target.value)
-                                }
+                                onChange={(e) => setFirstName(e.target.value)}
                                 className={`signup_input ${
                                     isNameInvalid ? "p-invalid" : ""
                                 }`}
                                 placeholder=" "
                                 autoComplete="given-name"
                             />
-                            <label htmlFor="firstName">
-                                First Name *
-                            </label>
+                            <label htmlFor="firstName">First Name *</label>
                         </FloatLabel>
 
                         {isNameInvalid && (
@@ -125,18 +118,14 @@ export default function Signup() {
                                 id="signupEmail"
                                 type="email"
                                 value={email}
-                                onChange={(e) =>
-                                    setEmail(e.target.value)
-                                }
+                                onChange={(e) => setEmail(e.target.value)}
                                 className={`signup_input ${
                                     isEmailInvalid ? "p-invalid" : ""
                                 }`}
                                 placeholder=" "
                                 autoComplete="email"
                             />
-                            <label htmlFor="signupEmail">
-                                Work email *
-                            </label>
+                            <label htmlFor="signupEmail">Work email *</label>
                         </FloatLabel>
 
                         {isEmailInvalid && (
@@ -156,10 +145,7 @@ export default function Signup() {
                                 inputClassName={`signup_input ${
                                     isPasswordInvalid ? "p-invalid" : ""
                                 }`}
-                                style={{
-                                    width: "100%",
-                                    display: "flex"
-                                }}
+                                style={{ width: "100%", display: "flex" }}
                                 inputStyle={{
                                     width: "100%",
                                     flex: "1 1 0%",
@@ -171,9 +157,7 @@ export default function Signup() {
                                 autoComplete="new-password"
                             />
 
-                            <label htmlFor="signupPassword">
-                                Password *
-                            </label>
+                            <label htmlFor="signupPassword">Password *</label>
                         </FloatLabel>
 
                         {isPasswordInvalid && (
@@ -184,9 +168,7 @@ export default function Signup() {
                     </div>
 
                     {error && (
-                        <small className="signup_error">
-                            {error}
-                        </small>
+                        <small className="signup_error">{error}</small>
                     )}
 
                     <Button
@@ -205,10 +187,6 @@ export default function Signup() {
                         Already have an account?{" "}
                         <Link to="/login">Sign in</Link>
                     </p>
-
-                    {/* <div className="signup_divider">
-                        <span>or</span>
-                    </div> */}
 
                     <Button
                         type="button"

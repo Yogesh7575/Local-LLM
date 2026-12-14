@@ -68,5 +68,16 @@ export function loginUser(email, password) {
 
 // Forgot password API
 export function forgotPassword(email) {
-    return postRequest("/forgotpassword/", { email });
+    return postRequest("/forgotpassword/", {
+        email: email.trim().toLowerCase(),
+    });
+}
+
+export function resetPassword(email, otp, newPassword, confirmPassword) {
+    return postRequest("/changepassword/", {
+        email: email.trim().toLowerCase(),
+        otp,
+        new_password: newPassword,
+        confirm_password: confirmPassword,
+    });
 }

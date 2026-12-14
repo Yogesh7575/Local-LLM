@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
@@ -20,9 +20,9 @@ export default function VerifyOTP() {
 
     const [loading, setLoading] = useState(false);
     const [resending, setResending] = useState(false);
-
     const [countdown, setCountdown] = useState(60);
 
+    // OTP resend countdown
     useEffect(() => {
         if (countdown <= 0) return;
 
@@ -33,6 +33,7 @@ export default function VerifyOTP() {
         return () => clearTimeout(timer);
     }, [countdown]);
 
+    // Verify OTP
     const handleVerify = async (e) => {
         e.preventDefault();
 
@@ -54,21 +55,31 @@ export default function VerifyOTP() {
 
             const response = await verifyEmail(email, otp);
 
-            setMessage(
-                response.message || "Email verified successfully."
-            );
+            // Check JWT tokens from Django
+            if (!response.access || !response.refresh) {
+                throw new Error(
+                    "Authentication tokens were not received."
+                );
+            }
 
-            setTimeout(() => {
-                navigate("/login");
-            }, 1000);
+            // Store JWT tokens
+            sessionStorage.setItem("accessToken", response.access);
+            sessionStorage.setItem("refreshToken", response.refresh);
+
+            setMessage("Email verified successfully. Redirecting...");
+
+            // Navigate directly to dashboard
+            navigate("/dashboard", { replace: true });
 
         } catch (err) {
+            console.error("OTP verification error:", err);
             setError(err.message || "OTP verification failed.");
         } finally {
             setLoading(false);
         }
     };
 
+    // Resend OTP
     const handleResend = async () => {
         setError("");
         setMessage("");
@@ -83,12 +94,12 @@ export default function VerifyOTP() {
 
             const response = await resendOTP(email);
 
-            setMessage(
-                response.message || "A new OTP has been sent."
-            );
+            setMessage(response.message || "A new OTP has been sent.");
 
             setOtp("");
-            setCountdown(60);
+            setCountdown(
+                response.retry_after || 60
+            );
 
         } catch (err) {
             setError(err.message || "Unable to resend OTP.");
@@ -99,7 +110,6 @@ export default function VerifyOTP() {
 
     return (
         <main className="verify_page">
-
             <section className="verify_card">
 
                 <div className="verify_icon">
@@ -119,7 +129,9 @@ export default function VerifyOTP() {
                 <form onSubmit={handleVerify}>
 
                     <div className="verify_field">
-                        <label htmlFor="otp">Enter OTP</label>
+                        <label htmlFor="otp">
+                            Enter OTP
+                        </label>
 
                         <InputText
                             id="otp"
@@ -168,9 +180,7 @@ export default function VerifyOTP() {
                     <span>Didn't receive the code?</span>
 
                     {countdown > 0 ? (
-                        <p>
-                            Resend OTP in {countdown}s
-                        </p>
+                        <p>Resend OTP in {countdown}s</p>
                     ) : (
                         <Button
                             type="button"
@@ -187,13 +197,12 @@ export default function VerifyOTP() {
                 <button
                     type="button"
                     className="back_link"
-                    onClick={() => navigate("/dashboard")}
+                    onClick={() => navigate("/signup")}
                 >
                     Back to signup
                 </button>
 
             </section>
-
         </main>
     );
 }
