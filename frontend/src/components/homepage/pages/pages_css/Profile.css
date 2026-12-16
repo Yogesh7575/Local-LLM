@@ -1,0 +1,55 @@
+
+.profile-page {
+    padding: 10px;
+}
+
+.profile-page h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.profile-page > p {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.profile-card {
+    max-width: 550px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+}
+
+.profile-card h3 {
+    margin-top: 12px;
+    font-size: 18px;
+}
+
+.profile-card > p {
+    color: #888;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.profile-card hr {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 22px 0;
+}
+
+.profile-info {
+    margin-bottom: 18px;
+}
+
+.profile-info label {
+    font-size: 11px;
+    color: #888;
+}
+
+.profile-info p {
+    margin-top: 5px;
+    font-size: 13px;
+    color: #333;
+}

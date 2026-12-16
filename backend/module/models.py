@@ -71,3 +71,32 @@ class PasswordResetOTP(models.Model):
     expires_at = models.DateTimeField()
     attempts = models.PositiveIntegerField(default=0)
     is_used = models.BooleanField(default=False)
+    
+class Department(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "departments"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+class Role(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    class Meta:
+        db_table ="roles"
+        ordering =["name"]
+        
+    def __str__(self):
+        return self.name
+    
+class UserProfile(models.Model):
+    user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="profile")
+    profile_photo = models.ImageField(upload_to="profile_photos/",null=True,blank=True)
+    job_title = models.CharField(max_length=100, blank=True)
+    department = models.ForeignKey(Department,on_delete=models.SET_NULL,null=True,blank=True,related_name="members")

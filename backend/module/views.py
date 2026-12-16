@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from .models import User,EmailVerification,PasswordResetOTP
 from rest_framework.views import APIView
-from .serializers import SignupSerializer,LoginSerializer
+from .serializers import SignupSerializer,LoginSerializer,Profileserializers
 from django.shortcuts import get_object_or_404
 from .utils import generate_otp, hash_otp, verify_otp
 # from .services.email_service import (build_verification_link,send_verification_email,)
@@ -16,7 +16,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
-
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 class UserSignUp(APIView):
     permission_classes=[AllowAny]
@@ -146,18 +146,8 @@ class ResendOTP(APIView):
                 
                 
 class UserLogin(TokenObtainPairView):
-    Serializer = LoginSerializer
+    serializer_class = LoginSerializer
     
-class Userprofile(APIView):
-    permission_classes=[AllowAny]
-    permission_classes=[IsAuthenticated]
-    def get (self,request):
-        user=request.user
-        return Response({
-            "email": user.email,
-            "first_name": user.first_name,
-            "last_name": user.last_name
-        })
         
 class ForgotPassword(APIView):
     permission_classes=[AllowAny]
@@ -218,7 +208,7 @@ class ForgotPassword(APIView):
         return Response(
             generic_response,
             status=status.HTTP_200_OK
-        )
+            )
         
 class RestPassword(APIView):
     permission_classes = [AllowAny]
@@ -383,3 +373,43 @@ class changepassword(APIView):
             {"message": "Password reset successfully"},
             status=status.HTTP_200_OK
         )
+        
+
+class Userprofile(APIView):
+    permission_classes=[AllowAny]
+    permission_classes=[IsAuthenticated]
+    parser_classes=[MultiPartParser,FormParser,JSONParser]
+    def get_profile(self, user):
+        profile, created = Userprofile.objects.get_or_create(user=user)
+        return profile
+    def get(self, request):
+
+        profile = self.get_profile(request.user)
+
+        serializer = Profileserializers(
+            profile,
+            context={"request": request}
+        )
+
+        return Response(serializer.data)
+
+    def patch(self, request):
+
+        profile = self.get_profile(request.user)
+
+        serializer = Profileserializers(
+            profile,
+            data=request.data,
+            partial=True,
+            context={"request": request}
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                "message":"profile update successfully",
+                "data":serializer.data
+            },status=status.HTTP_100_CONTINUE)
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )    

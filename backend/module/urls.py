@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import UserSignUp,UserLogin,verify_email,ResendOTP,ForgotPassword,RestPassword,changepassword
+from .views import UserSignUp,UserLogin,verify_email,ResendOTP,ForgotPassword,RestPassword,changepassword,Userprofile
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
@@ -10,4 +10,5 @@ urlpatterns = [
     path("token/refresh/", TokenRefreshView.as_view()),
     path("forgotpassword/",ForgotPassword.as_view()),
     path("changepassword/",RestPassword.as_view()),
+    path("profile/me/", Userprofile.as_view(), name="user-profile"),
 ]
